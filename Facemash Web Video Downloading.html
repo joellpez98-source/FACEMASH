@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facemash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;
+  --surface:#111;
+  --card:#151515;
+  --gold:#c9a84c;
+  --gold-dim:#6b5820;
+  --text:#f0ece0;
+  --text-muted:#777;
+  --text-dim:#333;
+  --border:rgba(255,255,255,0.07);
+  --border-hover:rgba(255,255,255,0.16);
+  --r:14px;
+  --font-d:'Cormorant Garamond',Georgia,serif;
+  --font-b:'Outfit',sans-serif;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-b);font-weight:300;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;align-items:center;padding:0 1rem 5rem}
+
+/* HEADER */
+header{text-align:center;padding:3rem 0 2rem;animation:up .6s ease both}
+.logo{font-family:var(--font-d);font-size:clamp(52px,9vw,88px);font-weight:300;letter-spacing:.14em;line-height:1;color:var(--text)}
+.logo em{font-style:normal;color:var(--gold)}
+.tagline{margin-top:.5rem;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--text-muted)}
+
+/* NAV */
+nav{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:3px;margin-bottom:2.5rem;animation:up .6s .1s ease both}
+nav button{font-family:var(--font-b);font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;padding:8px 26px;border-radius:100px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:.2s}
+nav button.active{background:var(--gold);color:#000;font-weight:500}
+
+/* MAIN */
+main{width:100%;max-width:920px;animation:up .6s .15s ease both}
+
+/* LOADING */
+#loading{display:flex;flex-direction:column;align-items:center;gap:20px;padding:6rem 0}
+.spinner{width:30px;height:30px;border:1.5px solid var(--border-hover);border-top-color:var(--gold);border-radius:50%;animation:spin .85s linear infinite}
+.load-label{font-size:12px;color:var(--text-muted);letter-spacing:.14em;text-transform:uppercase}
+.progress-bar{width:180px;height:2px;background:var(--border-hover);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s ease;width:0}
+
+/* VOTE */
+#vote-section{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s,opacity .35s;position:relative;animation:cardIn .4s ease both}
+.card:nth-child(2){animation-delay:.08s}
+.card:hover{transform:translateY(-5px) scale(1.015);border-color:var(--border-hover);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.card.winner{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 40px rgba(201,168,76,.2)}
+.card.loser{opacity:.25;transform:scale(.97);pointer-events:none}
+.card-img-wrap{width:100%;height:clamp(250px,36vw,360px);overflow:hidden;background:var(--surface);position:relative;display:flex;align-items:center;justify-content:center}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .4s}
+.card:hover .card-img-wrap img{transform:scale(1.05)}
+.card-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:64px;font-weight:300;letter-spacing:.05em;position:absolute;inset:0}
+.winner-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:#000;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:5px 13px;border-radius:100px;opacity:0;transform:scale(.75);transition:opacity .25s,transform .25s;z-index:2}
+.card.winner .winner-badge{opacity:1;transform:scale(1)}
+.card-body{padding:15px 18px 18px}
+.card-name{font-family:var(--font-d);font-size:23px;font-weight:400;letter-spacing:.02em;color:var(--text);line-height:1.2;margin-bottom:4px}
+.card-meta{font-size:12px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase}
+.card-record{font-size:11px;color:var(--text-dim);margin-top:7px;letter-spacing:.04em}
+
+/* ROUND INFO */
+.round-info{display:flex;justify-content:center;gap:2.5rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);font-size:11px;color:var(--text-dim);letter-spacing:.12em;text-transform:uppercase}
+.round-info strong{color:var(--text-muted)}
+
+/* STATS */
+#stats-section{display:none}
+.stats-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.stats-title{font-family:var(--font-d);font-size:30px;font-weight:400;letter-spacing:.06em}
+.stats-meta{font-size:11px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase}
+.stat-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border);animation:up .3s ease both}
+.stat-row:last-child{border-bottom:none}
+.stat-rank{font-family:var(--font-d);font-size:17px;font-weight:400;min-width:24px;text-align:center;color:var(--text-dim)}
+.rank-1{color:#c9a84c}.rank-2{color:#aaa}.rank-3{color:#b87333}
+.stat-thumb{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0;border:1px solid var(--border)}
+.stat-avatar{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:16px;font-weight:300;border:1px solid var(--border)}
+.stat-info{flex:1;min-width:0}
+.stat-name{font-size:14px;font-weight:400;color:var(--text);margin-bottom:6px}
+.bar-bg{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:2px;transition:width .6s .1s ease}
+.stat-nums{text-align:right;flex-shrink:0}
+.stat-rate{font-family:var(--font-d);font-size:22px;font-weight:400;color:var(--text);line-height:1}
+.stat-rate small{font-size:13px;color:var(--text-muted)}
+.stat-wl{font-size:11px;color:var(--text-dim);margin-top:2px;letter-spacing:.04em}
+.no-votes{text-align:center;padding:4rem 0;font-size:13px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase}
+footer{margin-top:3rem;font-size:11px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase}
+
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:500px){
+  .pair{gap:.75rem}
+  .card-name{font-size:18px}
+  .card-body{padding:10px 12px 14px}
+  .round-info{gap:1.5rem}
+}
+@media(max-width:360px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">face<em>m</em>ash</div>
+  <p class="tagline">Who is hotter? Click to choose.</p>
+</header>
+
+<nav>
+  <button class="active" id="tab-vote" onclick="switchTab('vote')">Vote</button>
+  <button id="tab-stats" onclick="switchTab('stats')">Stats</button>
+</nav>
+
+<main>
+  <div id="loading">
+    <div class="spinner"></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div class="load-label" id="load-label">Fetching profiles…</div>
+  </div>
+
+  <div id="vote-section">
+    <div class="pair" id="pair"></div>
+    <div class="round-info">
+      <div>Round <strong id="round-num">1</strong></div>
+      <div>Total votes <strong id="total-votes">0</strong></div>
+    </div>
+  </div>
+
+  <div id="stats-section">
+    <div class="stats-header">
+      <div class="stats-title">Leaderboard</div>
+      <div class="stats-meta" id="stats-meta"></div>
+    </div>
+    <div id="stats-list"></div>
+  </div>
+</main>
+
+<footer>Photos via Wikipedia · Votes saved in browser</footer>
+
+<script>
+const POOL = [
+  { name:"Zendaya",             wiki:"Zendaya",              age:29, role:"Dune / Euphoria",                   bg:"#151015", fg:"#c2a0d4" },
+  { name:"Sydney Sweeney",      wiki:"Sydney_Sweeney",       age:27, role:"Euphoria / Anyone But You",         bg:"#15100f", fg:"#d4aa9a" },
+  { name:"Florence Pugh",       wiki:"Florence_Pugh",        age:29, role:"Little Women / Midsommar",          bg:"#10130f", fg:"#a0c48a" },
+  { name:"Anya Taylor-Joy",     wiki:"Anya_Taylor-Joy",      age:29, role:"The Queen's Gambit",                bg:"#0f1015", fg:"#8aaad4" },
+  { name:"Jenna Ortega",        wiki:"Jenna_Ortega",         age:23, role:"Wednesday",                         bg:"#141012", fg:"#d4a0b0" },
+  { name:"Millie Bobby Brown",  wiki:"Millie_Bobby_Brown",   age:22, role:"Stranger Things",                   bg:"#10121a", fg:"#8ab0d4" },
+  { name:"Hailee Steinfeld",    wiki:"Hailee_Steinfeld",     age:28, role:"Hawkeye / Pitch Perfect",           bg:"#15130f", fg:"#d4c08a" },
+  { name:"Chloe Grace Moretz",  wiki:"Chlo%C3%AB_Grace_Moretz", age:27, role:"Kick-Ass / Carrie",             bg:"#150f0f", fg:"#d48a8a" },
+  { name:"Sadie Sink",          wiki:"Sadie_Sink",           age:23, role:"Stranger Things",                   bg:"#0f1510", fg:"#9ad48a" },
+  { name:"Hunter Schafer",      wiki:"Hunter_Schafer",       age:26, role:"Euphoria",                          bg:"#150f15", fg:"#d48ad4" },
+  { name:"Cailee Spaeny",       wiki:"Cailee_Spaeny",        age:26, role:"Alien: Romulus / Priscilla",        bg:"#100f15", fg:"#a08ad4" },
+  { name:"Joey King",           wiki:"Joey_King",            age:25, role:"The Kissing Booth",                 bg:"#15100e", fg:"#d4a888" },
+  { name:"Isabela Merced",      wiki:"Isabela_Merced",       age:24, role:"Alien: Romulus",                    bg:"#0f1514", fg:"#8ad4c4" },
+  { name:"Rachel Zegler",       wiki:"Rachel_Zegler",        age:24, role:"West Side Story / Snow White",      bg:"#14150f", fg:"#c4d48a" },
+  { name:"Dove Cameron",        wiki:"Dove_Cameron",         age:28, role:"Descendants / Schmigadoon!",        bg:"#150e14", fg:"#d48ac4" },
+  { name:"Maisie Williams",     wiki:"Maisie_Williams",      age:27, role:"Game of Thrones",                   bg:"#0f1314", fg:"#8ac4d4" },
+  { name:"Thomasin McKenzie",   wiki:"Thomasin_McKenzie",    age:25, role:"Jojo Rabbit / Last Night in Soho",  bg:"#131514", fg:"#94d4b0" },
+  { name:"Sophia Lillis",       wiki:"Sophia_Lillis",        age:24, role:"It / I Am Not Okay With This",      bg:"#14100f", fg:"#d4a08a" },
+  { name:"Kiernan Shipka",      wiki:"Kiernan_Shipka",       age:26, role:"Chilling Adventures of Sabrina",   bg:"#10100f", fg:"#d4d08a" },
+  { name:"Storm Reid",          wiki:"Storm_Reid",           age:22, role:"Euphoria / Don't Look Up",          bg:"#0f1410", fg:"#9ad48a" },
+  { name:"Kaitlyn Dever",       wiki:"Kaitlyn_Dever",        age:28, role:"Booksmart / Unbelievable",          bg:"#140f12", fg:"#d48ab0" },
+  { name:"Lili Reinhart",       wiki:"Lili_Reinhart",        age:28, role:"Riverdale / Hustlers",              bg:"#0f0f15", fg:"#8a8ad4" },
+  { name:"Mckenna Grace",       wiki:"Mckenna_Grace",        age:19, role:"Ghostbusters: Afterlife",           bg:"#0f1515", fg:"#8ad4d4" },
+  { name:"Eliza Scanlen",       wiki:"Eliza_Scanlen",        age:26, role:"Little Women / Sharp Objects",      bg:"#150f0e", fg:"#d48888" },
+  { name:"Sophie Thatcher",     wiki:"Sophie_Thatcher",      age:23, role:"The Book of Boba Fett",             bg:"#13150f", fg:"#b4d48a" },
+  { name:"Emma Myers",          wiki:"Emma_Myers_(actress)", age:22, role:"Wednesday",                         bg:"#15130f", fg:"#d4c28a" }
+];
+
+let actresses = [];
+let currentPair = null;
+let rounds = 0;
+let voting = false;
+
+function save() {
+  try {
+    localStorage.setItem('fm3', JSON.stringify({
+      rounds,
+      data: actresses.map(a => ({ name:a.name, wins:a.wins, losses:a.losses, matches:a.matches }))
+    }));
+  } catch {}
+}
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem('fm3')); } catch { return null; }
+}
+
+/* Wikipedia MediaWiki API with origin=* — works on file:// and any https:// host */
+async function fetchWikiImg(wiki) {
+  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${wiki}&prop=pageimages&format=json&pithumbsize=600&origin=*`;
+  const r = await fetch(url);
+  const d = await r.json();
+  const page = Object.values(d.query.pages)[0];
+  return page?.thumbnail?.source ?? null;
+}
+
+async function init() {
+  const saved = loadSaved();
+  if (saved) rounds = saved.rounds;
+
+  let done = 0;
+  const prog = document.getElementById('prog');
+  const lbl  = document.getElementById('load-label');
+
+  const tasks = POOL.map(async a => {
+    let img = null;
+    try { img = await fetchWikiImg(a.wiki); } catch {}
+    done++;
+    prog.style.width = (done / POOL.length * 100) + '%';
+    lbl.textContent = `${done} / ${POOL.length} loaded`;
+    const rec = saved?.data?.find(s => s.name === a.name);
+    return { ...a, img, wins:rec?.wins??0, losses:rec?.losses??0, matches:rec?.matches??0 };
+  });
+
+  actresses = await Promise.all(tasks);
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('vote-section').style.display = 'block';
+  updateCounters();
+  nextPair();
+}
+
+function nextPair() {
+  voting = false;
+  const n = actresses.length;
+  let a, b;
+  do { a = Math.random()*n|0; b = Math.random()*n|0; } while (a === b);
+  currentPair = [a, b];
+  renderPair();
+}
+
+function q(s) { return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function cardHTML(a, idx) {
+  const init = a.name.split(' ').map(c => c[0]).join('');
+  const rate = a.matches ? (a.wins / a.matches * 100).toFixed(0) + '%' : '—';
+
+  const imgMarkup = a.img
+    ? `<img src="${q(a.img)}" alt="${q(a.name)}"
+            style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .4s"
+            onerror="this.style.display='none';document.getElementById('ph-${idx}').style.display='flex'">`
+    : '';
+  const ph = `<div id="ph-${idx}" class="card-placeholder" style="background:${q(a.bg)};color:${q(a.fg)};display:${a.img?'none':'flex'}">${init}</div>`;
+
+  return `
+    <div class="card" id="card-${idx}" onclick="vote(${idx})">
+      <div class="winner-badge">Winner</div>
+      <div class="card-img-wrap">${imgMarkup}${ph}</div>
+      <div class="card-body">
+        <div class="card-name">${a.name}</div>
+        <div class="card-meta">${a.role} &middot; ${a.age}</div>
+        <div class="card-record">${a.wins}W &middot; ${a.losses}L &middot; ${rate} win rate</div>
+      </div>
+    </div>`;
+}
+
+function renderPair() {
+  document.getElementById('pair').innerHTML =
+    cardHTML(actresses[currentPair[0]], currentPair[0]) +
+    cardHTML(actresses[currentPair[1]], currentPair[1]);
+}
+
+function vote(winIdx) {
+  if (voting) return;
+  voting = true;
+  const loseIdx = currentPair.find(i => i !== winIdx);
+  actresses[winIdx].wins++;
+  actresses[winIdx].matches++;
+  actresses[loseIdx].losses++;
+  actresses[loseIdx].matches++;
+  rounds++;
+  save();
+  updateCounters();
+  document.getElementById('card-' + winIdx).classList.add('winner');
+  document.getElementById('card-' + loseIdx).classList.add('loser');
+  setTimeout(nextPair, 900);
+}
+
+function updateCounters() {
+  document.getElementById('round-num').textContent   = rounds + 1;
+  document.getElementById('total-votes').textContent = rounds;
+}
+
+function renderStats() {
+  document.getElementById('stats-meta').textContent = `${rounds} rounds · ${actresses.length} actresses`;
+  if (!rounds) {
+    document.getElementById('stats-list').innerHTML =
+      '<div class="no-votes">No votes yet — go vote first</div>';
+    return;
+  }
+  const sorted = [...actresses].sort((a, b) => {
+    const ra = a.matches ? a.wins / a.matches : 0;
+    const rb = b.matches ? b.wins / b.matches : 0;
+    return rb - ra;
+  });
+  document.getElementById('stats-list').innerHTML = sorted.map((a, i) => {
+    const rate = a.matches ? (a.wins / a.matches * 100) : 0;
+    const init = a.name.split(' ').map(c => c[0]).join('');
+    const rClass = ['rank-1','rank-2','rank-3'][i] || '';
+    const thumb = a.img
+      ? `<img class="stat-thumb" src="${q(a.img)}"
+              onerror="this.outerHTML='<div class=stat-avatar style=background:${q(a.bg)};color:${q(a.fg)}>${init}</div>'">`
+      : `<div class="stat-avatar" style="background:${a.bg};color:${a.fg}">${init}</div>`;
+    return `
+      <div class="stat-row" style="animation-delay:${i * .035}s">
+        <div class="stat-rank ${rClass}">${i + 1}</div>
+        ${thumb}
+        <div class="stat-info">
+          <div class="stat-name">${a.name}</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${rate.toFixed(1)}%"></div></div>
+        </div>
+        <div class="stat-nums">
+          <div class="stat-rate">${rate.toFixed(0)}<small>%</small></div>
+          <div class="stat-wl">${a.wins}W · ${a.losses}L</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function switchTab(t) {
+  document.getElementById('tab-vote').classList.toggle('active', t === 'vote');
+  document.getElementById('tab-stats').classList.toggle('active', t === 'stats');
+  document.getElementById('vote-section').style.display  = t === 'vote'  ? 'block' : 'none';
+  document.getElementById('stats-section').style.display = t === 'stats' ? 'block' : 'none';
+  if (t === 'stats') renderStats();
+}
+
+init();
+</script>
+</body>
+</html>
